@@ -1,0 +1,33 @@
+# NVIDIA OpenShell sandbox policy for pilot-currency
+# Enforces kernel-level Landlock read-only confinement on the pilot's logbook
+# and strict default-deny outbound network egress.
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /lib64
+    - /bin
+    - /etc
+    - /proc
+    - /dev/urandom
+    - /agent
+  read_write:
+    - /sandbox
+    - /tmp
+    - /dev/null
+
+landlock:
+  # Fail closed if the host kernel cannot enforce Landlock LSM.
+  compatibility: hard_requirement
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+# Default-deny: the currency calculator runs 100% locally and never needs
+# outbound network access. Any attempt to exfiltrate the logbook fails with
+# PermissionError (EACCES).
+network_policies: {}

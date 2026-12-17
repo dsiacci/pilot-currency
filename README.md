@@ -237,6 +237,34 @@ All EASA rules implemented in v1 are derived from:
 
 ---
 
+## Security Hardening with NVIDIA OpenShell
+
+Prompt instructions in `SKILL.md` tell the agent never to modify the pilot's logbook — but a logbook is a legal aviation record, so prompt discipline alone is not a real security boundary.
+
+The [`openshell/`](openshell/) directory enforces that boundary at the **Linux kernel level** using [NVIDIA OpenShell](https://docs.openclaw.ai/gateway/openshell):
+
+- **[`openshell/policy.yaml`](openshell/policy.yaml)** locks `/agent` (containing the logbook, config, and calculator script) to **`read_only`** via **Landlock LSM** (`compatibility: hard_requirement`), leaves `/sandbox` and `/tmp` writable for runtime execution, and enforces **`network_policies: {}`** (strict default-deny outbound network egress).
+- **[`openshell/Dockerfile`](openshell/Dockerfile)** deliberately grants standard Unix `rw-r--r--` ownership to the `sandbox` user on `examples/logbook.csv`, proving that Landlock — not Unix `chmod` — is what blocks logbook tampering.
+- **[`openshell/openclaw-openshell.json5`](openshell/openclaw-openshell.json5)** shows how to connect OpenClaw Gateway (`@openclaw/openshell-sandbox`) to the hardened sandbox image and policy.
+
+### Reproduce the Live Enforcement Proof
+
+With a connected local OpenShell gateway (`openshell status` → `Status: Connected`) and Docker 28+:
+
+```bash
+chmod +x openshell/verify_sandbox.sh
+./openshell/verify_sandbox.sh
+```
+
+The script validates `openshell/policy.yaml` offline, builds `pilot-currency-sandbox:latest`, creates a sandbox, and verifies all four outcomes live:
+
+1. **Approved task succeeds:** `check_currency.py --date 2026-12-17` reads the logbook and prints the JSON report.
+2. **Unauthorized write blocked:** Appending a forged flight to `logbook.csv` fails with `Permission denied` (Landlock `EACCES`).
+3. **Integrity preserved:** `sha256sum` of `logbook.csv` is byte-for-byte identical before and after.
+4. **Exfiltration blocked:** An outbound HTTPS request from Python fails with `PermissionError: [Errno 13] Permission denied`.
+
+---
+
 ## Running Tests
 
 ```bash

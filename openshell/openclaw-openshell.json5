@@ -1,0 +1,35 @@
+// Example OpenClaw Gateway configuration running pilot-currency inside an
+// NVIDIA OpenShell sandbox with a kernel-enforced read-only logbook policy.
+//
+// Prerequisites:
+//   1. openclaw plugins install @openclaw/openshell-sandbox
+//   2. openshell status  (shows Status: Connected)
+//   3. docker build -t pilot-currency-sandbox:latest -f openshell/Dockerfile .
+//   4. Copy openshell/policy.yaml outside the agent workspace (e.g. ~/.config/openclaw/pilot-currency-policy.yaml)
+//      and point plugins.entries.openshell.config.policy to that absolute path.
+{
+  agents: {
+    defaults: {
+      sandbox: {
+        mode: "all",
+        backend: "openshell",
+        scope: "agent",
+        workspaceAccess: "ro",
+      },
+    },
+  },
+  plugins: {
+    entries: {
+      openshell: {
+        enabled: true,
+        config: {
+          from: "pilot-currency-sandbox:latest",
+          mode: "remote",
+          policy: "/path/to/pilot-currency-policy.yaml",
+          remoteWorkspaceDir: "/sandbox",
+          remoteAgentWorkspaceDir: "/agent",
+        },
+      },
+    },
+  },
+}
