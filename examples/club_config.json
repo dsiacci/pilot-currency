@@ -1,0 +1,75 @@
+{
+  "pilot": {
+    "licence_type": "LAPL(A)",
+    "track_fcl_060": true,
+    "night_rating": false,
+    "ir_valid": false,
+    "medical_expiry": "2027-08-31"
+  },
+  "logbook": {
+    "path": "logbook.csv",
+    "delimiter": "auto",
+    "date_format": "auto",
+    "lapl_refresher_min_minutes": 60,
+    "proficiency_check_keywords": ["proficiency check", "lpc"],
+    "column_map": {
+      "date": "date",
+      "registration": "registration",
+      "aircraft_type": "aircraft_type",
+      "total_time": "total_time",
+      "pic_time": "pic_time",
+      "dual_time": "dual_time",
+      "landings_day": "landings_day",
+      "landings_night": "landings_night",
+      "remarks": "remarks"
+    }
+  },
+  "aircraft_families": {
+    "C152": {
+      "types": ["C152", "C150"],
+      "type_prefixes": ["C15"],
+      "ignored": false
+    },
+    "PA28": {
+      "types": ["PA28", "PA28-161", "PA28-181"],
+      "type_prefixes": ["PA28"],
+      "ignored": false
+    },
+    "DR400": {
+      "types": ["DR400", "DR400-120", "DR400-140B"],
+      "type_prefixes": ["DR400"],
+      "ignored": true
+    }
+  },
+  "club_rules": {
+    "landings_recency": {
+      "enabled": true,
+      "min_landings": 3,
+      "window": {
+        "type": "min_of",
+        "months": 3,
+        "days": 90
+      }
+    },
+    "instructor_check": {
+      "enabled": true,
+      "scope": "global",
+      "min_dual_minutes": 1,
+      "window": {
+        "type": "months",
+        "months": 12
+      }
+    }
+  },
+  "planned_flights": {
+    "path": "planned_flights.csv"
+  },
+  "cadence": {
+    "weekly_weekdays": [0],
+    "warning_weekdays": [0, 3],
+    "expired_weekdays": [0, 3],
+    "warning_days": 21,
+    "critical_days": 7,
+    "planned_flight_reminder_days": 1
+  }
+}
