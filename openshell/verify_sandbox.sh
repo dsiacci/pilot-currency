@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end verification of NVIDIA OpenShell kernel enforcement for pilot-currency.
 # Proves that inside the sandbox:
-#   1. The deterministic currency check succeeds (read-only access to /agent).
+#   1. The deterministic currency check succeeds (read-only access to /pilot-data).
 #   2. Any write/tamper attempt on logbook.csv is blocked by Landlock (EACCES),
 #      leaving the SHA-256 hash untouched even though Unix permissions are rw-r--r--.
 #   3. Outbound network exfiltration is blocked by default-deny network_policies.
@@ -29,9 +29,9 @@ openshell sandbox create \
   --policy openshell/policy.yaml \
   -- bash -c "
     set -u
-    LOGBOOK=/agent/pilot-currency/examples/logbook.csv
-    CONFIG=/agent/pilot-currency/examples/club_config.json
-    SCRIPT=/agent/pilot-currency/scripts/check_currency.py
+    LOGBOOK=/pilot-data/examples/logbook.csv
+    CONFIG=/pilot-data/examples/club_config.json
+    SCRIPT=/pilot-data/scripts/check_currency.py
 
     echo '--- [Before] Unix permissions & SHA-256 ---'
     ls -la \"\$LOGBOOK\"

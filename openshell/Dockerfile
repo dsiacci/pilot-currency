@@ -2,17 +2,17 @@ FROM python:3.12-slim
 
 RUN groupadd -r sandbox \
     && useradd -r -g sandbox -m -d /sandbox -s /bin/bash sandbox \
-    && mkdir -p /sandbox /agent/pilot-currency
+    && mkdir -p /sandbox /agent /pilot-data
 
-COPY scripts /agent/pilot-currency/scripts
-COPY examples /agent/pilot-currency/examples
-COPY SKILL.md /agent/pilot-currency/SKILL.md
+COPY scripts /pilot-data/scripts
+COPY examples /pilot-data/examples
+COPY SKILL.md /pilot-data/SKILL.md
 
 # Deliberately grant standard Unix read/write permissions to the sandbox user
-# on /agent/pilot-currency/examples so that OpenShell's Landlock LSM policy
+# on /pilot-data/examples so that OpenShell's Landlock LSM policy
 # (not Unix chmod) is demonstrably the layer blocking logbook writes.
-RUN chown -R sandbox:sandbox /sandbox /agent/pilot-currency \
-    && chmod -R u+rwX /agent/pilot-currency/examples
+RUN chown -R sandbox:sandbox /sandbox /agent /pilot-data \
+    && chmod -R u+rwX /pilot-data/examples
 
 WORKDIR /sandbox
 USER sandbox

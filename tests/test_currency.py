@@ -488,6 +488,22 @@ class TestCurrencyRules(unittest.TestCase):
         self.assertIn("forced_on_demand", r["notification_reasons"])
         self.assertEqual(lb.read_bytes(), before_bytes)
 
+    def test_cli_cron_mode_outputs_only_no_reply_on_quiet_day(self) -> None:
+        import io
+        from contextlib import redirect_stdout
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = cc.main([
+                "--config",
+                str(ROOT / "examples" / "club_config.json"),
+                "--date",
+                "2026-12-18",
+                "--cron",
+            ])
+        self.assertEqual(rc, 0)
+        self.assertEqual(buf.getvalue().strip(), "NO_REPLY")
+
 
 if __name__ == "__main__":
     unittest.main()

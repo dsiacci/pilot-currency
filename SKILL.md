@@ -27,9 +27,9 @@ Use the `exec` tool to invoke the bundled Python script:
 
 - **Scheduled daily automation check:**
   ```bash
-  python3 {baseDir}/scripts/check_currency.py --config <PATH_TO_CLUB_CONFIG_JSON>
+  python3 {baseDir}/scripts/check_currency.py --config <PATH_TO_CLUB_CONFIG_JSON> --cron
   ```
-  *(Pass `--logbook <PATH>` and `--planned <PATH>` if they are not already configured inside `club_config.json`, or `--date YYYY-MM-DD` when testing a specific date.)*
+  *(Pass `--logbook <PATH>` and `--planned <PATH>` if they are not already configured inside `club_config.json`, or `--date YYYY-MM-DD` when testing a specific date. With `--cron`, quiet days print only `NO_REPLY` so no pilot data is even sent to the LLM.)*
 
 - **Interactive on-demand check** (when the user explicitly asks *"How is my currency?"*, *"Can I carry passengers?"*, *"Check my logbook"*):
   ```bash
@@ -38,9 +38,9 @@ Use the `exec` tool to invoke the bundled Python script:
 
 ## Deciding Whether to Speak
 
-Inspect `"should_notify"` in the JSON output:
+Inspect the script output:
 
-- If `"should_notify"` is `false` (quiet day during a scheduled automation): reply with **exactly** `NO_REPLY` and nothing else.
+- If the script outputs `NO_REPLY` or JSON with `"should_notify": false`: reply with **exactly** `NO_REPLY` and nothing else.
 - If `"should_notify"` is `true`: draft a concise message following the formatting rules below.
 
 ## Message Formatting Rules

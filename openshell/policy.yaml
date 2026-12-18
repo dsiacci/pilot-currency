@@ -13,9 +13,10 @@ filesystem_policy:
     - /etc
     - /proc
     - /dev/urandom
-    - /agent
+    - /pilot-data
   read_write:
     - /sandbox
+    - /agent
     - /tmp
     - /dev/null
 

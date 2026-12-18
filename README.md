@@ -47,8 +47,8 @@ Try the bundled mock dataset (`examples/`, using fictional registrations `F-ABCD
 #    PA28 expires in 5d but is covered by a Dec 20 planned flight; DR400 is ignored)
 python3 scripts/check_currency.py --config examples/club_config.json --date 2026-12-17
 
-# 2. Friday 2026-12-18: quiet day -> should_notify is false (OpenClaw outputs NO_REPLY)
-python3 scripts/check_currency.py --config examples/club_config.json --date 2026-12-18
+# 2. Friday 2026-12-18: quiet day -> --cron prints only NO_REPLY (zero pilot data sent to the LLM)
+python3 scripts/check_currency.py --config examples/club_config.json --date 2026-12-18 --cron
 
 # 3. Saturday 2026-12-19: eve of the Dec 20 planned PA28 flight -> triggers eve reminder
 python3 scripts/check_currency.py --config examples/club_config.json --date 2026-12-19
@@ -243,7 +243,7 @@ Prompt instructions in `SKILL.md` tell the agent never to modify the pilot's log
 
 The [`openshell/`](openshell/) directory enforces that boundary at the **Linux kernel level** using [NVIDIA OpenShell](https://docs.openclaw.ai/gateway/openshell):
 
-- **[`openshell/policy.yaml`](openshell/policy.yaml)** locks `/agent` (containing the logbook, config, and calculator script) to **`read_only`** via **Landlock LSM** (`compatibility: hard_requirement`), leaves `/sandbox` and `/tmp` writable for runtime execution, and enforces **`network_policies: {}`** (strict default-deny outbound network egress).
+- **[`openshell/policy.yaml`](openshell/policy.yaml)** locks `/pilot-data` (containing the pilot's logbook and club config) to **`read_only`** via **Landlock LSM** (`compatibility: hard_requirement`), leaves OpenClaw's `/sandbox`, `/agent`, and `/tmp` writable for runtime execution, and enforces **`network_policies: {}`** (strict default-deny outbound network egress).
 - **[`openshell/Dockerfile`](openshell/Dockerfile)** deliberately grants standard Unix `rw-r--r--` ownership to the `sandbox` user on `examples/logbook.csv`, proving that Landlock — not Unix `chmod` — is what blocks logbook tampering.
 - **[`openshell/openclaw-openshell.json5`](openshell/openclaw-openshell.json5)** shows how to connect OpenClaw Gateway (`@openclaw/openshell-sandbox`) to the hardened sandbox image and policy.
 

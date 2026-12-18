@@ -1278,6 +1278,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Force should_notify=true for interactive on-demand checks.",
     )
     parser.add_argument(
+        "--cron",
+        action="store_true",
+        help="Scheduled automation mode: print only NO_REPLY when should_notify is false (zero logbook data sent to the LLM on quiet days).",
+    )
+    parser.add_argument(
         "--compact",
         action="store_true",
         help="Output compact single-line JSON instead of indented JSON.",
@@ -1309,6 +1314,10 @@ def main(argv: list[str] | None = None) -> int:
         planned_path=planned_path,
         force_notify=args.force_notify,
     )
+
+    if args.cron and not report["should_notify"]:
+        print("NO_REPLY")
+        return 0
 
     if args.compact:
         print(json.dumps(report, ensure_ascii=False))
